@@ -1,5 +1,5 @@
 
-EPSILON = 'ε'
+epsilon = 'ε'
 
 class NFA:
     def __init__(self, states, alphabet, transition, start_state, accepted_states):
@@ -31,7 +31,7 @@ def nfa_from_formal_definition(states, alphabet, transition, start_state, accept
     alphabet = set(alphabet)
     accepted_states = set(accepted_states)
 
-    alphabet.add(EPSILON)
+    alphabet.add(epsilon)
 
     nfa=NFA(states, alphabet, transition, start_state, accepted_states)
     return nfa
