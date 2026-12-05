@@ -1,4 +1,3 @@
-
 epsilon = 'ε'
 
 class NFA:
