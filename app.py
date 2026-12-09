@@ -55,3 +55,40 @@ def check_dfa():
 
 if __name__ == "__main__":
     app.run(debug=True)
+@app.route("/api/nfa/check", methods=["POST"])
+def api_nfa_check():
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        states = [s.strip() for s in payload.get("states", []) if str(s).strip()]
+        alphabet = [a.strip() for a in payload.get("alphabet", []) if str(a).strip()]
+        transition = payload.get("transition", {})
+        start_state = str(payload.get("start_state", "")).strip()
+        accepted_states = [s.strip() for s in payload.get("accepted_states", []) if str(s).strip()]
+        test_string = str(payload.get("test_string", ""))
+
+        nfa = nfa_from_formal_definition(states, alphabet, transition, start_state, accepted_states)
+
+        # Compute reachable/active states if your NFA class exposes a helper; fallback to boolean check
+        if hasattr(nfa, "simulate_string"):
+            accepted, current_states = nfa.simulate_string(test_string)
+        elif hasattr(nfa, "accepted_string"):
+            accepted = bool(nfa.accepted_string(test_string))
+            current_states = []
+        else:
+            raise AttributeError("NFA class needs an accepted_string method")
+
+        return jsonify({
+            "success": True,
+            "accepted": accepted,
+            "current_states": sorted(current_states) if current_states else [],
+            "message": "String Accepted" if accepted else "String Rejected",
+        })
+
+    except Exception as exc:
+        return jsonify({
+            "success": False,
+            "accepted": False,
+            "current_states": [],
+            "message": f"Error: {exc}",
+        }), 400

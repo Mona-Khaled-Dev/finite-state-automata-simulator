@@ -210,6 +210,75 @@ function renderDFAFromInputs(finalState = null) {
 
     drawDFADiagram(states, transitions, startState, acceptedSet, finalState);
 }
+const nfaFormEl = document.getElementById("nfaForm");
+if (nfaFormEl) {
+    nfaFormEl.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const data = {
+            states: document.getElementById("nfa_states").value.split(",").map(x => x.trim()).filter(Boolean),
+            alphabet: document.getElementById("nfa_alphabet").value.split(",").map(x => x.trim()).filter(Boolean),
+            transition: JSON.parse(document.getElementById("nfa_transition").value),
+            start_state: document.getElementById("nfa_start_state").value.trim(),
+            accepted_states: document.getElementById("nfa_accepted_states").value.split(",").map(x => x.trim()).filter(Boolean),
+            test_string: document.getElementById("nfa_test_string").value
+        };
+
+        try {
+            const response = await fetch("/api/nfa/check", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            const resultEl = document.getElementById("nfa-result");
+
+            resultEl.textContent = result.message;
+            resultEl.style.color =
+                result.success && result.accepted ? "green" : "red";
+
+            const activeStates = result.current_states || result.final_states || result.active_states || [];
+            renderNFAFromInputs(activeStates);
+        } catch (error) {
+            document.getElementById("nfa-result").textContent = "Error: " + error.message;
+        }
+    });
+}
+
+function renderNFAFromInputs(activeStateList = []) {
+    if (!document.getElementById("nfa-svg")) return;
+
+    const statesInput = document.getElementById("nfa_states")?.value || "";
+    const transitionsRaw = document.getElementById("nfa_transition")?.value || "{}";
+    const startState = (document.getElementById("nfa_start_state")?.value || "").trim();
+    const acceptedRaw = document.getElementById("nfa_accepted_states")?.value || "";
+
+    const states = statesInput.split(",").map(s => s.trim()).filter(Boolean);
+    const acceptedSet = new Set(acceptedRaw.split(",").map(s => s.trim()).filter(Boolean));
+    const activeSet = new Set(Array.isArray(activeStateList) ? activeStateList : [activeStateList].filter(Boolean));
+
+    let transitions = {};
+    try {
+        transitions = JSON.parse(transitionsRaw);
+    } catch {
+        return;
+    }
+
+    drawNFADiagram(states, transitions, startState, acceptedSet, activeSet);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    renderNFAFromInputs();
+    ["nfa_states", "nfa_transition", "nfa_start_state", "nfa_accepted_states"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener("input", () => renderNFAFromInputs());
+        }
+    });
+});
 
 document.addEventListener("DOMContentLoaded", () => {
     renderDFAFromInputs();

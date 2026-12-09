@@ -1,8 +1,7 @@
-
 <!DOCTYPE html>
 <html>
 <head>
-    <title>DFA Simulator</title>
+    <title>Automata Simulator</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
@@ -12,39 +11,108 @@
 
     <div class="container">
 
-        <h1>DFA Simulator</h1>
+        <h1>Automata Simulator</h1>
 
-        <form id="dfaForm">
+        <div class="mode-switch">
+            <button type="button" id="showDfaBtn" onclick="switchAutomatonMode('dfa')">DFA Simulator</button>
+            <button type="button" id="showNfaBtn" onclick="switchAutomatonMode('nfa')">NFA Simulator</button>
+        </div>
 
-            <label>States (separated by commas)</label>
-            <input type="text" id="states" placeholder="q0,q1,q2" required>
+        <!-- DFA Section -->
+        <div id="dfa-section">
+            <h2>DFA Simulator</h2>
 
-            <label>Alphabet</label>
-            <input type="text" id="alphabet" placeholder="0,1" required>
+            <form id="dfaForm">
 
-            <label>Transitions (JSON format)</label>
-            <textarea id="transition" placeholder='{"q0":{"0":"q1","1":"q0"},"q1":{"0":"q1","1":"q0"}}' required></textarea>
+                <label>States (separated by commas)</label>
+                <input type="text" id="states" placeholder="q0,q1,q2" required>
 
-            <label>Start State</label>
-            <input type="text" id="start_state" placeholder="q0" required>
+                <label>Alphabet</label>
+                <input type="text" id="alphabet" placeholder="0,1" required>
 
-            <label>Accepted States</label>
-            <input type="text" id="accepted_states" placeholder="q1" required>
+                <label>Transitions (JSON format)</label>
+                <textarea id="transition" placeholder='{"q0":{"0":"q1","1":"q0"},"q1":{"0":"q1","1":"q0"}}' required></textarea>
 
-            <label>Test String</label>
-            <input type="text" id="test_string" placeholder="0101">
+                <label>Start State</label>
+                <input type="text" id="start_state" placeholder="q0" required>
 
-            <button type="submit">Check String</button>
+                <label>Accepted States</label>
+                <input type="text" id="accepted_states" placeholder="q1" required>
 
-        </form>
+                <label>Test String</label>
+                <input type="text" id="test_string" placeholder="0101">
 
-        <div id="result"></div>
+                <button type="submit">Check String</button>
+
+            </form>
+
+            <div id="result"></div>
+
+            <div id="dfa-diagram-container" class="diagram-card">
+                <h2>DFA State Diagram</h2>
+                <svg id="dfa-svg" viewBox="0 0 760 340" width="100%" height="340" role="img" aria-label="DFA State Diagram"></svg>
+            </div>
+        </div>
+
+        <!-- NFA Section -->
+        <div id="nfa-section" style="display: none;">
+            <h2>NFA Simulator</h2>
+
+            <form id="nfaForm">
+
+                <label>States (separated by commas)</label>
+                <input type="text" id="nfa_states" placeholder="q0,q1,q2" required>
+
+                <label>Alphabet</label>
+                <input type="text" id="nfa_alphabet" placeholder="0,1" required>
+
+                <label>Transitions (JSON format — arrays or single state, use "ε" or "epsilon" for epsilon)</label>
+                <textarea id="nfa_transition" placeholder='{"q0":{"0":["q0","q1"],"ε":["q2"]},"q1":{"1":["q2"]},"q2":{"0":["q2"],"1":["q2"]}}' required></textarea>
+
+                <label>Start State</label>
+                <input type="text" id="nfa_start_state" placeholder="q0" required>
+
+                <label>Accepted States</label>
+                <input type="text" id="nfa_accepted_states" placeholder="q2" required>
+
+                <label>Test String</label>
+                <input type="text" id="nfa_test_string" placeholder="0101">
+
+                <button type="submit">Check NFA String</button>
+
+            </form>
+
+            <div id="nfa-result"></div>
+
+            <div id="nfa-diagram-container" class="diagram-card">
+                <h2>NFA State Diagram</h2>
+                <svg id="nfa-svg" viewBox="0 0 760 340" width="100%" height="340" role="img" aria-label="NFA State Diagram"></svg>
+            </div>
+        </div>
 
     </div>
-<div id="dfa-diagram-container" class="diagram-card">
-  <h2>State Diagram</h2>
-  <svg id="dfa-svg" viewBox="0 0 760 340" width="100%" height="340" role="img" aria-label="DFA State Diagram"></svg>
-</div>
+
+    <script>
+        function switchAutomatonMode(mode) {
+            const dfaSection = document.getElementById("dfa-section");
+            const nfaSection = document.getElementById("nfa-section");
+            if (!dfaSection || !nfaSection) return;
+
+            if (mode === "nfa") {
+                dfaSection.style.display = "none";
+                nfaSection.style.display = "block";
+                if (typeof renderNFAFromInputs === "function") {
+                    renderNFAFromInputs();
+                }
+            } else {
+                nfaSection.style.display = "none";
+                dfaSection.style.display = "block";
+                if (typeof renderDFAFromInputs === "function") {
+                    renderDFAFromInputs();
+                }
+            }
+        }
+    </script>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
 </body>
