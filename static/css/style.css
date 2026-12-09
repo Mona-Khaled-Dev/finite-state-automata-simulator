@@ -1,0 +1,397 @@
+:root {
+  --paper: #eaeff6;
+  --canvas: #f7f9fc;
+  --grid: #d8e0ec;
+  --panel: #ffffff;
+  --ink: #16213a;
+  --muted: #5a6785;
+  --line: #c9d3e3;
+  --accent: #2f54eb;
+  --accent-soft: #e3eaff;
+  --accent-ink: #1d3bb8;
+  --ok: #0f7a52;
+  --ok-soft: #dff4ea;
+  --bad: #b4233a;
+  --bad-soft: #fbe4e8;
+  --radius: 10px;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 24px 8px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.topbar p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+/* segmented DFA / NFA switch */
+.kind {
+  display: inline-flex;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+}
+
+.kind label {
+  position: relative;
+  cursor: pointer;
+}
+
+.kind input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+
+.kind span {
+  display: block;
+  min-width: 72px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s;
+}
+
+.kind input:checked + span {
+  background: var(--accent);
+  color: #fff;
+}
+
+.kind input:focus-visible + span {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 1px;
+}
+
+/* ---------- layout ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: 20px;
+  align-items: start;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px 24px 48px;
+}
+
+.panel,
+.tester,
+.tuple {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.panel {
+  position: sticky;
+  top: 16px;
+  padding: 20px;
+}
+
+.panel h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 19px;
+}
+
+/* ---------- form controls ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.field > span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.field small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+input[type="text"],
+select,
+textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 500 14px/1.5 var(--font-mono);
+}
+
+select {
+  font-family: var(--font-body);
+}
+
+textarea {
+  resize: vertical;
+}
+
+input[type="text"]:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+button.primary {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+button.primary:hover {
+  background: var(--accent-ink);
+}
+
+button.primary:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+#definition .primary {
+  width: 100%;
+}
+
+.error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 13.5px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- diagram ---------- */
+
+.canvas {
+  position: relative;
+  margin: 0 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--canvas);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  overflow: hidden;
+}
+
+.canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.arrow-head {
+  fill: var(--ink);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+}
+
+.edge-label {
+  fill: var(--accent-ink);
+  font: 600 15px var(--font-mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+.node-ring {
+  fill: var(--panel);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.node.start .node-ring {
+  fill: var(--accent-soft);
+}
+
+.node-inner {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.node-name {
+  fill: var(--ink);
+  font: 600 15px var(--font-mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* ---------- tester ---------- */
+
+.tester {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.tester .field {
+  margin: 0;
+}
+
+.tester .grow {
+  flex: 1 1 260px;
+}
+
+.result {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  animation: pop 0.2s ease-out;
+}
+
+.result strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.result code {
+  font-family: var(--font-mono);
+}
+
+.result.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.result.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+}
+
+/* ---------- formal definition ---------- */
+
+.tuple {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 16px 18px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.tuple dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tuple dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result {
+    animation: none;
+  }
+}
