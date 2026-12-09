@@ -1,97 +1,51 @@
-<!doctype html>
-<html lang="en">
+
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Automata workbench</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>DFA Simulator</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
-  <header class="topbar">
-    <div>
-      <h1>Automata workbench</h1>
-      <p>Define a DFA or NFA, see its state diagram, and test strings against it.</p>
+
+    <div class="container">
+
+        <h1>DFA Simulator</h1>
+
+        <form id="dfaForm">
+
+            <label>States (separated by commas)</label>
+            <input type="text" id="states" placeholder="q0,q1,q2" required>
+
+            <label>Alphabet</label>
+            <input type="text" id="alphabet" placeholder="0,1" required>
+
+            <label>Transitions (JSON format)</label>
+            <textarea id="transition" placeholder='{"q0":{"0":"q1","1":"q0"},"q1":{"0":"q1","1":"q0"}}' required></textarea>
+
+            <label>Start State</label>
+            <input type="text" id="start_state" placeholder="q0" required>
+
+            <label>Accepted States</label>
+            <input type="text" id="accepted_states" placeholder="q1" required>
+
+            <label>Test String</label>
+            <input type="text" id="test_string" placeholder="0101">
+
+            <button type="submit">Check String</button>
+
+        </form>
+
+        <div id="result"></div>
+
     </div>
+<div id="dfa-diagram-container" class="diagram-card">
+  <h2>State Diagram</h2>
+  <svg id="dfa-svg" viewBox="0 0 760 340" width="100%" height="340" role="img" aria-label="DFA State Diagram"></svg>
+</div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
-    <fieldset class="kind" aria-label="Machine type">
-      <label>
-        <input type="radio" name="kind" value="dfa" checked>
-        <span>DFA</span>
-      </label>
-      <label>
-        <input type="radio" name="kind" value="nfa">
-        <span>NFA</span>
-      </label>
-    </fieldset>
-  </header>
-
-  <main class="layout">
-    <form id="definition" class="panel" autocomplete="off">
-      <h2>Definition</h2>
-
-      <label class="field">
-        <span>Start from an example</span>
-        <select id="preset">
-          <option value="">Choose an example…</option>
-          <option value="dfa-even">DFA: even number of 0s</option>
-          <option value="nfa-end01">NFA: strings ending in 01</option>
-          <option value="nfa-eps">NFA with ε: a’s then b’s</option>
-        </select>
-      </label>
-
-      <label class="field">
-        <span>States</span>
-        <input id="states" type="text" placeholder="q0, q1, q2" spellcheck="false">
-      </label>
-
-      <label class="field">
-        <span>Alphabet</span>
-        <input id="alphabet" type="text" placeholder="0, 1" spellcheck="false">
-      </label>
-
-      <div class="row">
-        <label class="field">
-          <span>Start state</span>
-          <input id="start" type="text" placeholder="q0" spellcheck="false">
-        </label>
-        <label class="field">
-          <span>Accepting states</span>
-          <input id="accept" type="text" placeholder="q2" spellcheck="false">
-        </label>
-      </div>
-
-      <label class="field">
-        <span>Transitions</span>
-        <textarea id="transitions" rows="9" spellcheck="false" placeholder="q0, 0, q1&#10;q0, 1, q0"></textarea>
-        <small id="transitions-hint">One per line: from, symbol, to. Symbols are single characters.</small>
-      </label>
-
-      <button type="submit" class="primary">Draw diagram</button>
-      <p id="error" class="error" role="alert" hidden></p>
-    </form>
-
-    <section class="stage" aria-label="Diagram and tester">
-      <figure class="canvas">
-        <svg id="graph" role="img" aria-label="State diagram" viewBox="0 0 820 500"></svg>
-        <p id="empty" class="empty">Fill in the definition and choose “Draw diagram”, or pick an example.</p>
-      </figure>
-
-      <div class="tester">
-        <label class="field grow">
-          <span>Test a string</span>
-          <input id="test-input" type="text" placeholder="e.g. 0101 (leave empty to test ε)" spellcheck="false">
-        </label>
-        <button id="test-btn" type="button" class="primary">Test string</button>
-        <p id="result" class="result" aria-live="polite" hidden></p>
-      </div>
-
-      <dl id="tuple" class="tuple" hidden></dl>
-    </section>
-  </main>
-
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
