@@ -53,8 +53,7 @@ def check_dfa():
         }), 400
 
 
-if __name__ == "__main__":
-    app.run(debug=True)
+
 @app.route("/api/nfa/check", methods=["POST"])
 def api_nfa_check():
     payload = request.get_json(silent=True) or {}
@@ -92,3 +91,5 @@ def api_nfa_check():
             "current_states": [],
             "message": f"Error: {exc}",
         }), 400
+if __name__ == "__main__":
+        app.run(debug=True)
