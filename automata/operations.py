@@ -1,5 +1,4 @@
 def nfa_union(nfa1, nfa2):
-    """Union via new start state with ε-transitions to both starts."""
     # Rename states to avoid collisions
     def rename(nfa, prefix):
         mapping = {s: f"{prefix}{s}" for s in nfa.states}
@@ -40,7 +39,6 @@ def determinize(nfa):
     return DFA(dfa_states, nfa.alphabet, dfa_trans, start_closure, dfa_accepts)
 
 def dfa_product(d1, d2, accept_fn):
-    """accept_fn takes (bool_accept1, bool_accept2) -> bool for new accept state."""
     start = (d1.start, d2.start)
     states = {start}
     trans = {}
@@ -60,7 +58,6 @@ def dfa_product(d1, d2, accept_fn):
                 queue.append(nxt)
     accepts = {s for s in states if accept_fn(s[0] in d1.accepts, s[1] in d2.accepts)}
     return DFA(states, d1.alphabet & d2.alphabet, trans, start, accepts)
-
 
 def dfa_intersection(d1, d2):
     return dfa_product(d1, d2, lambda a, b: a and b)

@@ -1,0 +1,128 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f3f6;
+    padding: 40px;
+}
+
+.container {
+    background: white;
+    width: 600px;
+    max-width: 100%;
+    margin: auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #263b60;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+textarea {
+    height: 120px;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    background: #263b60;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #192b48;
+}
+
+#result {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+.diagram-card {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.diagram-card h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+#dfa-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+}
+
+.state-circle {
+  fill: #1e293b;
+  stroke: #93c5fd;
+  stroke-width: 2.5;
+}
+
+.state-circle.accepting {
+  stroke: #34d399;
+}
+
+.state-circle.active {
+  fill: #2563eb;
+  stroke: #f8fafc;
+  stroke-width: 3.5;
+}
+
+.state-label {
+  fill: #f8fafc;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.edge-path {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 2;
+}
+
+.edge-label {
+  fill: #cbd5e1;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  text-anchor: middle;
+}
