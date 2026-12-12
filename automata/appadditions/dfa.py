@@ -6,21 +6,24 @@ class DFA:
         self.start_state = start_state
         self.accepted_states = accepted_states
 
-    def accepted_string(self, test_string):
+    def simulate_string(self, test_string):
         current_state = self.start_state
 
         for input_symbol in test_string:
-           
-            if input_symbol not in self.alphabet:
-                return False
 
-            
+            if input_symbol not in self.alphabet:
+                return False, None
+
             if current_state not in self.transition or input_symbol not in self.transition[current_state]:
-                return False
+                return False, None
 
             current_state = self.transition[current_state][input_symbol]
 
-        return current_state in self.accepted_states
+        return current_state in self.accepted_states, current_state
+
+    def accepted_string(self, test_string):
+        is_accepted, final_state = self.simulate_string(test_string)
+        return is_accepted
 
 
 def dfa_from_formal_definition(states, alphabet, transition, start_state, accepted_states):
@@ -28,7 +31,6 @@ def dfa_from_formal_definition(states, alphabet, transition, start_state, accept
     alphabet = set(alphabet)
     accepted_states = set(accepted_states)
 
-    
     if start_state not in states:
         raise ValueError("start_state must be in states")
     if not accepted_states.issubset(states):

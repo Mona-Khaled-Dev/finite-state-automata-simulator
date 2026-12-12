@@ -1,5 +1,5 @@
-function drawNFADiagram(states, transitions, startState, acceptedStates, currentStates) {
-    const diagramBox = document.getElementById("nfa-svg");
+function drawNFADiagram(states, transitions, startState, acceptedStates, currentStates, svgId = "nfa-svg") {
+    const diagramBox = document.getElementById(svgId);
     const circleRadius = 26;
 
     const positionOf = {};
@@ -28,7 +28,7 @@ function drawNFADiagram(states, transitions, startState, acceptedStates, current
         }
     }
 
-    let drawing = `<defs><marker id="nfa-arrowhead" viewBox="0 0 10 10" refX="9" refY="5"
+    let drawing = `<defs><marker id="${svgId}-arrowhead" viewBox="0 0 10 10" refX="9" refY="5"
         markerWidth="7" markerHeight="7" orient="auto">
         <polygon points="0 1, 10 5, 0 9" fill="#94a3b8"/></marker></defs>`;
 
@@ -39,7 +39,7 @@ function drawNFADiagram(states, transitions, startState, acceptedStates, current
 
         if (from === to) {
             const top = from.y - circleRadius;
-            drawing += `<path class="edge-path" marker-end="url(#nfa-arrowhead)"
+            drawing += `<path class="edge-path" marker-end="url(#${svgId}-arrowhead)"
                 d="M ${from.x - 10} ${top} C ${from.x - 25} ${top - 40}, ${from.x + 25} ${top - 40}, ${from.x + 10} ${top}"/>`;
             drawing += `<text class="edge-label" x="${from.x}" y="${top - 38}">${labelText}</text>`;
         } else {
@@ -55,7 +55,7 @@ function drawNFADiagram(states, transitions, startState, acceptedStates, current
             const curveX = (startX + endX) / 2 - stepY * 30;
             const curveY = (startY + endY) / 2 + stepX * 30;
 
-            drawing += `<path class="edge-path" marker-end="url(#nfa-arrowhead)"
+            drawing += `<path class="edge-path" marker-end="url(#${svgId}-arrowhead)"
                 d="M ${startX} ${startY} Q ${curveX} ${curveY} ${endX} ${endY}"/>`;
             drawing += `<text class="edge-label" x="${curveX}" y="${curveY}">${labelText}</text>`;
         }
@@ -63,7 +63,7 @@ function drawNFADiagram(states, transitions, startState, acceptedStates, current
 
     if (positionOf[startState]) {
         const start = positionOf[startState];
-        drawing += `<line class="edge-path" marker-end="url(#nfa-arrowhead)"
+        drawing += `<line class="edge-path" marker-end="url(#${svgId}-arrowhead)"
             x1="${start.x - circleRadius - 36}" y1="${start.y}"
             x2="${start.x - circleRadius - 3}" y2="${start.y}"/>`;
     }

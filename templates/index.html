@@ -16,6 +16,7 @@
         <div class="mode-switch">
             <button type="button" id="showDfaBtn" onclick="switchAutomatonMode('dfa')">DFA Simulator</button>
             <button type="button" id="showNfaBtn" onclick="switchAutomatonMode('nfa')">NFA Simulator</button>
+            <button type="button" id="showOpsBtn" onclick="switchAutomatonMode('ops')">Language Operations</button>
         </div>
 
         <!-- DFA Section -->
@@ -90,15 +91,89 @@
             </div>
         </div>
 
+       <!-- OPs Section -->
+        <div id="ops-section" style="display: none;">
+            <h2>Language Operations</h2>
+
+            <form id="opsForm">
+
+                <label>Operation</label>
+                <select id="ops_operation">
+                    <option value="union">Union (A ∪ B)</option>
+                    <option value="intersection">Intersection (A ∩ B)</option>
+                    <option value="concatenation">Concatenation (A · B)</option>
+                    <option value="complement">Complement (A')</option>
+                    <option value="star">Kleene Star (A*)</option>
+                </select>
+
+                <h3>Automaton A</h3>
+
+                <label>States (separated by commas)</label>
+                <input type="text" id="ops_a_states" placeholder="q0,q1" required>
+
+                <label>Alphabet</label>
+                <input type="text" id="ops_a_alphabet" placeholder="0,1" required>
+
+                <label>Transitions (JSON format — arrays or single state, use "ε" or "epsilon" for epsilon)</label>
+                <textarea id="ops_a_transition" placeholder='{"q0":{"0":"q1","1":"q0"},"q1":{"0":"q1","1":"q0"}}' required></textarea>
+
+                <label>Start State</label>
+                <input type="text" id="ops_a_start_state" placeholder="q0" required>
+
+                <label>Accepted States</label>
+                <input type="text" id="ops_a_accepted_states" placeholder="q1" required>
+
+                <div id="ops_b_fields">
+                    <h3>Automaton B</h3>
+
+                    <label>States (separated by commas)</label>
+                    <input type="text" id="ops_b_states" placeholder="p0,p1">
+
+                    <label>Alphabet</label>
+                    <input type="text" id="ops_b_alphabet" placeholder="0,1">
+
+                    <label>Transitions (JSON format — arrays or single state, use "ε" or "epsilon" for epsilon)</label>
+                    <textarea id="ops_b_transition" placeholder='{"p0":{"0":"p0","1":"p1"},"p1":{"0":"p0","1":"p1"}}'></textarea>
+
+                    <label>Start State</label>
+                    <input type="text" id="ops_b_start_state" placeholder="p0">
+
+                    <label>Accepted States</label>
+                    <input type="text" id="ops_b_accepted_states" placeholder="p1">
+                </div>
+
+                <label>Test String</label>
+                <input type="text" id="ops_test_string" placeholder="0101">
+
+                <button type="submit">Run Operation</button>
+
+            </form>
+
+            <div id="ops-result"></div>
+
+            <div id="ops-diagram-container" class="diagram-card">
+                <h2>Result Automaton</h2>
+                <svg id="ops-svg" viewBox="0 0 760 340" width="100%" height="340" role="img" aria-label="Result Automaton Diagram"></svg>
+            </div>
+        </div>
+
     </div>
 
     <script>
         function switchAutomatonMode(mode) {
             const dfaSection = document.getElementById("dfa-section");
             const nfaSection = document.getElementById("nfa-section");
+            const opsSection = document.getElementById("ops-section");
             if (!dfaSection || !nfaSection) return;
 
-            if (mode === "nfa") {
+            if (opsSection) {
+                opsSection.style.display = mode === "ops" ? "block" : "none";
+            }
+
+            if (mode === "ops") {
+                dfaSection.style.display = "none";
+                nfaSection.style.display = "none";
+            } else if (mode === "nfa") {
                 dfaSection.style.display = "none";
                 nfaSection.style.display = "block";
                 if (typeof renderNFAFromInputs === "function") {
