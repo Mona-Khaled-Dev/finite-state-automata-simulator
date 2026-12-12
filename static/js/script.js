@@ -361,4 +361,52 @@ if (opsFormEl) {
             resultEl.style.color = "red";
         }
     });
+ 
+ // --- REGEX LOGIC ---
+const regexFormEl = document.getElementById("regexForm");
+if (regexFormEl) {
+    regexFormEl.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        try {
+            const data = {
+                regex: document.getElementById("regex_input").value.trim(),
+                test_string: document.getElementById("regex_test_string").value
+            };
+
+            const response = await fetch("/api/regex/check", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            const resultEl = document.getElementById("regex-result");
+
+            resultEl.textContent = result.message;
+            resultEl.style.color = result.success && result.accepted ? "green" : "red";
+
+            if (result.success && result.automaton) {
+                const transDict = {};
+                result.automaton.transition.forEach(t => {
+                    if (!transDict[t.from]) transDict[t.from] = {};
+                    if (!transDict[t.from][t.label]) transDict[t.from][t.label] = [];
+                    transDict[t.from][t.label].push(t.to);
+                });
+                // Re-using the NFA drawing function from your file
+                drawNFADiagram(
+                    result.automaton.states,
+                    transDict,
+                    result.automaton.start_state,
+                    new Set(result.automaton.accepted_states),
+                    new Set(), 
+                    "regex-svg"
+                );
+            }
+        } catch (error) {
+            document.getElementById("regex-result").textContent = "Error: " + error.message;
+            document.getElementById("regex-result").style.color = "red";
+        }
+    });
+}   
 }

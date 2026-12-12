@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Automata Simulator</title>
+    <title>Regular Language Presentation</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
@@ -11,12 +11,13 @@
 
     <div class="container">
 
-        <h1>Automata Simulator</h1>
+        <h1>Regular Language Presenter</h1>
 
         <div class="mode-switch">
             <button type="button" id="showDfaBtn" onclick="switchAutomatonMode('dfa')">DFA Simulator</button>
             <button type="button" id="showNfaBtn" onclick="switchAutomatonMode('nfa')">NFA Simulator</button>
             <button type="button" id="showOpsBtn" onclick="switchAutomatonMode('ops')">Language Operations</button>
+            <button type="button" id="showRegexBtn" onclick="switchAutomatonMode('regex')">Regular Expression</button>
         </div>
 
         <!-- DFA Section -->
@@ -159,34 +160,55 @@
 
     </div>
 
+        <!-- Regex Section -->
+        <div id="regex-section" style="display: none;">
+            <h2>Regular Expression</h2>
+
+            <form id="regexForm">
+                <label>Enter Regex</label>
+                <input type="text" id="regex_input" placeholder="(a|b)*abb" required>
+
+                <label>Test String</label>
+                <input type="text" id="regex_test_string" placeholder="ababb">
+
+                <button type="submit">Test Regex</button>
+            </form>
+
+            <div id="regex-result"></div>
+
+            <div id="regex-diagram-container" class="diagram-card">
+                <h2>Regex State Diagram</h2>
+                <svg id="regex-svg" viewBox="0 0 760 340" width="100%" height="340" role="img" aria-label="Regex State Diagram"></svg>
+            </div>
+        </div>
+
     <script>
         function switchAutomatonMode(mode) {
             const dfaSection = document.getElementById("dfa-section");
             const nfaSection = document.getElementById("nfa-section");
             const opsSection = document.getElementById("ops-section");
+            const regexSection = document.getElementById("regex-section");
             if (!dfaSection || !nfaSection) return;
 
-            if (opsSection) {
-                opsSection.style.display = mode === "ops" ? "block" : "none";
-            }
+            dfaSection.style.display = "none";
+            nfaSection.style.display = "none";
+            if (opsSection) opsSection.style.display = "none";
+            if (regexSection) regexSection.style.display = "none";
 
-            if (mode === "ops") {
-                dfaSection.style.display = "none";
-                nfaSection.style.display = "none";
+            // Show the selected section
+            if (mode === "ops" && opsSection) {
+                opsSection.style.display = "block";
             } else if (mode === "nfa") {
-                dfaSection.style.display = "none";
                 nfaSection.style.display = "block";
-                if (typeof renderNFAFromInputs === "function") {
-                    renderNFAFromInputs();
-                }
+                if (typeof renderNFAFromInputs === "function") renderNFAFromInputs();
+            } else if (mode === "regex" && regexSection) {
+                regexSection.style.display = "block";
             } else {
-                nfaSection.style.display = "none";
                 dfaSection.style.display = "block";
-                if (typeof renderDFAFromInputs === "function") {
-                    renderDFAFromInputs();
-                }
+                if (typeof renderDFAFromInputs === "function") renderDFAFromInputs();
             }
         }
+            
     </script>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
     <script src="{{ url_for('static', filename='js/nfa_diagram.js') }}"></script>

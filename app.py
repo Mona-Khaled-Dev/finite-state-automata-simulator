@@ -1,6 +1,5 @@
 from flask import Flask, render_template, request, jsonify
 
-
 from automata.appadditions.nfa import nfa_from_formal_definition
 from automata.appadditions.dfa import dfa_from_formal_definition
 from automata.appadditions.nfa import NFA
@@ -8,11 +7,9 @@ from automata.operations import union, intersection, complement, concatenation, 
 
 app = Flask(__name__)
 
-
 @app.route("/")
 def home():
     return render_template("index.html")
-
 
 @app.route("/api/dfa/check", methods=["POST"])
 def check_dfa():
@@ -48,8 +45,6 @@ def check_dfa():
             "success": False,
             "message": str(e)
         }), 400
-
-
 
 @app.route("/api/nfa/check", methods=["POST"])
 def api_nfa_check():
@@ -88,7 +83,6 @@ def api_nfa_check():
             "message": f"Error: {exc}",
         }), 400
 
-
 def build_nfa(definition):
     return nfa_from_formal_definition(
         definition["states"],
@@ -97,7 +91,6 @@ def build_nfa(definition):
         definition["start_state"],
         definition["accepted_states"]
     )
-
 
 @app.route("/api/operations/run", methods=["POST"])
 def run_operation():
@@ -150,6 +143,88 @@ def run_operation():
             "message": str(e)
         }), 400
 
+class NFAState:
+    def __init__(self, name):
+        self.name = name
+        self.transitions = {}
+
+class RegexParser:
+    def __init__(self, text):
+        self.text = text.replace(" ", "")
+        self.pos = 0
+        self.counter = 0
+        self.states = []
+        self.transitions = []
+
+    def make_state(self):
+        state_name = f"q{self.counter}"
+        self.counter += 1
+        self.states.append(state_name)
+        return state_name
+
+    def add_transition(self, src, char, dest):
+        self.transitions.append({"from": src, "to": dest, "label": char})
+
+    def parse(self):
+        start = self.make_state()
+        current = start
+
+        while self.pos < len(self.text):
+            char = self.text[self.pos]
+            
+            if char == '(':
+                # (Simple skip for now)
+                self.pos += 1
+                continue
+            elif char == ')':
+                self.pos += 1
+                continue
+            elif char == '|':
+                # For a simple union, we'd need more logic, but for basic regex:
+                self.pos += 1
+                continue
+            elif char == '*':
+                # Star applies to the previous character
+                # We need to loop back to the state BEFORE the last character
+                if len(self.states) >= 2:
+                    prev_state = self.states[-2]
+                    self.add_transition(current, 'ε', prev_state)
+                self.pos += 1
+            else:
+
+                next_state = self.make_state()
+                self.add_transition(current, char, next_state)
+                current = next_state
+                self.pos += 1
+                
+        return start, current, self.states, self.transitions
+
+@app.route("/api/regex/check", methods=["POST"])
+def api_regex_check():
+    data = request.get_json()
+    pattern = data.get("regex", "")
+    test_str = data.get("test_string", "")
+    
+    try:
+        import re
+        accepted = bool(re.fullmatch(pattern, test_str))
+        
+        parser = RegexParser(pattern)
+        start_node, end_node, states, transitions = parser.parse()
+
+        return jsonify({
+            "success": True, 
+            "accepted": accepted,
+            "message": "String Accepted" if accepted else "String Rejected",
+            "automaton": {
+                "states": states,
+                "transition": transitions,
+                "start_state": start_node,
+                "accepted_states": [end_node]
+            }
+        })
+    except Exception as e:
+        return jsonify({"success": False, "message": f"Error: {str(e)}"}), 400
 
 if __name__ == "__main__":
         app.run(debug=True)
