@@ -143,6 +143,7 @@ def run_operation():
             "message": str(e)
         }), 400
 
+# --- TRUE THOMPSON CONSTRUCTION PARSER ---
 class NFAState:
     def __init__(self, name):
         self.name = name
@@ -153,51 +154,75 @@ class RegexParser:
         self.text = text.replace(" ", "")
         self.pos = 0
         self.counter = 0
-        self.states = []
-        self.transitions = []
 
     def make_state(self):
-        state_name = f"q{self.counter}"
+        s = NFAState(f"q{self.counter}")
         self.counter += 1
-        self.states.append(state_name)
-        return state_name
-
-    def add_transition(self, src, char, dest):
-        self.transitions.append({"from": src, "to": dest, "label": char})
+        return s
 
     def parse(self):
-        start = self.make_state()
-        current = start
+        start, end = self.parse_expr()
+        return start, end
 
-        while self.pos < len(self.text):
-            char = self.text[self.pos]
+    def parse_expr(self):
+        # Handles Union (a|b)
+        start, end = self.parse_concat()
+        while self.pos < len(self.text) and self.text[self.pos] == '|':
+            self.pos += 1
+            s2, e2 = self.parse_concat()
+            new_start = self.make_state()
+            new_end = self.make_state()
+            new_start.transitions['ε'] = [start, s2]
+            end.transitions['ε'] = [new_end]
+            e2.transitions['ε'] = [new_end]
+            start, end = new_start, new_end
+        return start, end
+
+    def parse_concat(self):
+        # Handles Concatenation (ab)
+        start, end = self.parse_repeat()
+        while self.pos < len(self.text) and self.text[self.pos] not in {'|', ')'}:
+            s2, e2 = self.parse_repeat()
+            end.transitions['ε'] = [s2]
+            end = e2
+        return start, end
+
+    def parse_repeat(self):
+        # Handles Star (*) and Plus (+)
+        start, end = self.parse_base()
+        while self.pos < len(self.text) and self.text[self.pos] in {'*', '+'}:
+            op = self.text[self.pos]
+            self.pos += 1
+            new_start = self.make_state()
+            new_end = self.make_state()
             
-            if char == '(':
-                # (Simple skip for now)
-                self.pos += 1
-                continue
-            elif char == ')':
-                self.pos += 1
-                continue
-            elif char == '|':
-                # For a simple union, we'd need more logic, but for basic regex:
-                self.pos += 1
-                continue
-            elif char == '*':
-                # Star applies to the previous character
-                # We need to loop back to the state BEFORE the last character
-                if len(self.states) >= 2:
-                    prev_state = self.states[-2]
-                    self.add_transition(current, 'ε', prev_state)
-                self.pos += 1
-            else:
-
-                next_state = self.make_state()
-                self.add_transition(current, char, next_state)
-                current = next_state
-                self.pos += 1
+            if op == '*':
+                new_start.transitions['ε'] = [start, new_end]
+                end.transitions['ε'] = [start, new_end]
+            elif op == '+':
+                new_start.transitions['ε'] = [start]
+                end.transitions['ε'] = [start, new_end]
                 
-        return start, current, self.states, self.transitions
+            start, end = new_start, new_end
+        return start, end
+
+    def parse_base(self):
+        if self.pos >= len(self.text):
+            raise ValueError("Unexpected end of regex")
+            
+        char = self.text[self.pos]
+        if char == '(':
+            self.pos += 1
+            start, end = self.parse_expr()
+            if self.pos < len(self.text) and self.text[self.pos] == ')':
+                self.pos += 1
+            return start, end
+        else:
+            self.pos += 1
+            start = self.make_state()
+            end = self.make_state()
+            start.transitions[char] = [end]
+            return start, end
 
 @app.route("/api/regex/check", methods=["POST"])
 def api_regex_check():
@@ -209,22 +234,101 @@ def api_regex_check():
         import re
         accepted = bool(re.fullmatch(pattern, test_str))
         
+        # 1. Build the NFA using our parser
         parser = RegexParser(pattern)
-        start_node, end_node, states, transitions = parser.parse()
+        start_node, end_node = parser.parse()
+        
+        # 2. Extract NFA data
+        nfa_states = []
+        nfa_transitions = {}
+        visited = set()
+        queue = [start_node]
+        
+        while queue:
+            curr = queue.pop(0)
+            if curr.name in visited: continue
+            visited.add(curr.name)
+            nfa_states.append(curr.name)
+            nfa_transitions[curr.name] = curr.transitions
+            
+            for char, targets in curr.transitions.items():
+                for t in targets:
+                    if t.name not in visited:
+                        queue.append(t)
+
+        # 3. Convert NFA to DFA (Subset Construction)
+        # We need epsilon-closure for this
+        def epsilon_closure(states):
+            closure = set(states)
+            stack = list(states)
+            while stack:
+                s = stack.pop()
+                for t in nfa_transitions.get(s, {}).get('ε', []):
+                    if t.name not in closure:
+                        closure.add(t.name)
+                        stack.append(t.name)
+            return frozenset(closure)
+
+        # Start DFA state is the epsilon closure of NFA start state
+        start_closure = epsilon_closure({start_node.name})
+        
+        dfa_states = {start_closure}
+        dfa_transitions = []
+        dfa_accept = set()
+        
+        dfa_queue = [start_closure]
+        state_names = {start_closure: "D0"}
+        counter = 1
+
+        while dfa_queue:
+            curr_closure = dfa_queue.pop(0)
+            curr_name = state_names[curr_closure]
+            
+            if end_node.name in curr_closure:
+                dfa_accept.add(curr_name)
+                
+            # Find all possible characters from this state
+            chars = set()
+            for s in curr_closure:
+                for char in nfa_transitions.get(s, {}).keys():
+                    if char != 'ε':
+                        chars.add(char)
+                        
+            for char in chars:
+                next_states = set()
+                for s in curr_closure:
+                    for t in nfa_transitions.get(s, {}).get(char, []):
+                        next_states.add(t.name)
+                
+                next_closure = epsilon_closure(next_states)
+                if not next_closure:
+                    continue
+                    
+                if next_closure not in state_names:
+                    state_names[next_closure] = f"D{counter}"
+                    counter += 1
+                    dfa_states.add(next_closure)
+                    dfa_queue.append(next_closure)
+                    
+                dfa_transitions.append({
+                    "from": curr_name, 
+                    "to": state_names[next_closure], 
+                    "label": char
+                })
 
         return jsonify({
             "success": True, 
             "accepted": accepted,
             "message": "String Accepted" if accepted else "String Rejected",
             "automaton": {
-                "states": states,
-                "transition": transitions,
-                "start_state": start_node,
-                "accepted_states": [end_node]
+                "states": [state_names[s] for s in dfa_states],
+                "transition": dfa_transitions,
+                "start_state": "D0",
+                "accepted_states": list(dfa_accept)
             }
         })
     except Exception as e:
         return jsonify({"success": False, "message": f"Error: {str(e)}"}), 400
-
+    
 if __name__ == "__main__":
         app.run(debug=True)
