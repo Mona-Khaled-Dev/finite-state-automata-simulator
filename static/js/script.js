@@ -1,16 +1,16 @@
 document.getElementById("dfaForm").addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const data = {
-        states: document.getElementById("states").value.split(",").map(x => x.trim()).filter(Boolean),
-        alphabet: document.getElementById("alphabet").value.split(",").map(x => x.trim()).filter(Boolean),
-        transition: JSON.parse(document.getElementById("transition").value),
-        start_state: document.getElementById("start_state").value.trim(),
-        accepted_states: document.getElementById("accepted_states").value.split(",").map(x => x.trim()).filter(Boolean),
-        test_string: document.getElementById("test_string").value
-    };
-
     try {
+        const data = {
+            states: document.getElementById("states").value.split(",").map(x => x.trim()).filter(Boolean),
+            alphabet: document.getElementById("alphabet").value.split(",").map(x => x.trim()).filter(Boolean),
+            transition: JSON.parse(document.getElementById("transition").value),
+            start_state: document.getElementById("start_state").value.trim(),
+            accepted_states: document.getElementById("accepted_states").value.split(",").map(x => x.trim()).filter(Boolean),
+            test_string: document.getElementById("test_string").value
+        };
+
         const response = await fetch("/api/dfa/check", {
             method: "POST",
             headers: {
@@ -29,6 +29,7 @@ document.getElementById("dfaForm").addEventListener("submit", async function (ev
         renderDFAFromInputs(finalState);
     } catch (error) {
         document.getElementById("result").textContent = "Error: " + error.message;
+        document.getElementById("result").style.color = "red";
     }
 });
 
@@ -215,16 +216,16 @@ if (nfaFormEl) {
     nfaFormEl.addEventListener("submit", async function (event) {
         event.preventDefault();
 
-        const data = {
-            states: document.getElementById("nfa_states").value.split(",").map(x => x.trim()).filter(Boolean),
-            alphabet: document.getElementById("nfa_alphabet").value.split(",").map(x => x.trim()).filter(Boolean),
-            transition: JSON.parse(document.getElementById("nfa_transition").value),
-            start_state: document.getElementById("nfa_start_state").value.trim(),
-            accepted_states: document.getElementById("nfa_accepted_states").value.split(",").map(x => x.trim()).filter(Boolean),
-            test_string: document.getElementById("nfa_test_string").value
-        };
-
         try {
+            const data = {
+                states: document.getElementById("nfa_states").value.split(",").map(x => x.trim()).filter(Boolean),
+                alphabet: document.getElementById("nfa_alphabet").value.split(",").map(x => x.trim()).filter(Boolean),
+                transition: JSON.parse(document.getElementById("nfa_transition").value),
+                start_state: document.getElementById("nfa_start_state").value.trim(),
+                accepted_states: document.getElementById("nfa_accepted_states").value.split(",").map(x => x.trim()).filter(Boolean),
+                test_string: document.getElementById("nfa_test_string").value
+            };
+
             const response = await fetch("/api/nfa/check", {
                 method: "POST",
                 headers: {
@@ -244,6 +245,7 @@ if (nfaFormEl) {
             renderNFAFromInputs(activeStates);
         } catch (error) {
             document.getElementById("nfa-result").textContent = "Error: " + error.message;
+            document.getElementById("nfa-result").style.color = "red";
         }
     });
 }
@@ -289,3 +291,74 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+function readOpsAutomaton(prefix) {
+    return {
+        states: document.getElementById(prefix + "states").value.split(",").map(x => x.trim()).filter(Boolean),
+        alphabet: document.getElementById(prefix + "alphabet").value.split(",").map(x => x.trim()).filter(Boolean),
+        transition: JSON.parse(document.getElementById(prefix + "transition").value),
+        start_state: document.getElementById(prefix + "start_state").value.trim(),
+        accepted_states: document.getElementById(prefix + "accepted_states").value.split(",").map(x => x.trim()).filter(Boolean)
+    };
+}
+
+function updateOpsFields() {
+    const operation = document.getElementById("ops_operation").value;
+    const needsB = operation === "union" || operation === "intersection" || operation === "concatenation";
+    document.getElementById("ops_b_fields").style.display = needsB ? "block" : "none";
+}
+
+const opsFormEl = document.getElementById("opsForm");
+if (opsFormEl) {
+    document.getElementById("ops_operation").addEventListener("change", updateOpsFields);
+    updateOpsFields();
+
+    opsFormEl.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const resultEl = document.getElementById("ops-result");
+
+        try {
+            const operation = document.getElementById("ops_operation").value;
+
+            const data = {
+                operation: operation,
+                automaton1: readOpsAutomaton("ops_a_"),
+                test_string: document.getElementById("ops_test_string").value
+            };
+
+            if (operation === "union" || operation === "intersection" || operation === "concatenation") {
+                data.automaton2 = readOpsAutomaton("ops_b_");
+            }
+
+            const response = await fetch("/api/operations/run", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            resultEl.textContent = result.message;
+            resultEl.style.color =
+                result.success && result.accepted ? "green" : "red";
+
+            if (result.success) {
+                const automaton = result.automaton;
+                drawNFADiagram(
+                    automaton.states,
+                    automaton.transition,
+                    automaton.start_state,
+                    new Set(automaton.accepted_states),
+                    new Set(result.current_states),
+                    "ops-svg"
+                );
+            }
+        } catch (error) {
+            resultEl.textContent = "Error: " + error.message;
+            resultEl.style.color = "red";
+        }
+    });
+}
