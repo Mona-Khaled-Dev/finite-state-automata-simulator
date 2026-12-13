@@ -143,7 +143,6 @@ def run_operation():
             "message": str(e)
         }), 400
 
-# --- TRUE THOMPSON CONSTRUCTION PARSER ---
 class NFAState:
     def __init__(self, name):
         self.name = name
@@ -151,7 +150,8 @@ class NFAState:
 
 class RegexParser:
     def __init__(self, text):
-        self.text = text.replace(" ", "")
+        test = text.replace("epsilon", "ε")
+        self.text = test.replace(" ", "")
         self.pos = 0
         self.counter = 0
 
@@ -179,7 +179,7 @@ class RegexParser:
         return start, end
 
     def parse_concat(self):
-        # Handles Concatenation (ab)
+        # Concatenation 
         start, end = self.parse_repeat()
         while self.pos < len(self.text) and self.text[self.pos] not in {'|', ')'}:
             s2, e2 = self.parse_repeat()
@@ -188,7 +188,7 @@ class RegexParser:
         return start, end
 
     def parse_repeat(self):
-        # Handles Star (*) and Plus (+)
+        # Star (*) and Plus (+)
         start, end = self.parse_base()
         while self.pos < len(self.text) and self.text[self.pos] in {'*', '+'}:
             op = self.text[self.pos]
@@ -221,7 +221,10 @@ class RegexParser:
             self.pos += 1
             start = self.make_state()
             end = self.make_state()
-            start.transitions[char] = [end]
+            if char == 'ε':
+                start.transitions['ε'] = [end]
+            else:
+                start.transitions[char] = [end]
             return start, end
 
 @app.route("/api/regex/check", methods=["POST"])
@@ -232,13 +235,14 @@ def api_regex_check():
     
     try:
         import re
-        accepted = bool(re.fullmatch(pattern, test_str))
+        python_pattern = pattern.replace("epsilon", "ε").replace('ε', '')
+
+        accepted = bool(re.fullmatch(python_pattern, test_str))
         
-        # 1. Build the NFA using our parser
         parser = RegexParser(pattern)
         start_node, end_node = parser.parse()
         
-        # 2. Extract NFA data
+        # Extracts NFA data
         nfa_states = []
         nfa_transitions = {}
         visited = set()
@@ -256,8 +260,7 @@ def api_regex_check():
                     if t.name not in visited:
                         queue.append(t)
 
-        # 3. Convert NFA to DFA (Subset Construction)
-        # We need epsilon-closure for this
+        # We need epsilon closure to convert NFA to DFA
         def epsilon_closure(states):
             closure = set(states)
             stack = list(states)
@@ -277,7 +280,7 @@ def api_regex_check():
         dfa_accept = set()
         
         dfa_queue = [start_closure]
-        state_names = {start_closure: "D0"}
+        state_names = {start_closure: "q0"}
         counter = 1
 
         while dfa_queue:
@@ -287,7 +290,7 @@ def api_regex_check():
             if end_node.name in curr_closure:
                 dfa_accept.add(curr_name)
                 
-            # Find all possible characters from this state
+            # All possible characters
             chars = set()
             for s in curr_closure:
                 for char in nfa_transitions.get(s, {}).keys():
@@ -305,7 +308,7 @@ def api_regex_check():
                     continue
                     
                 if next_closure not in state_names:
-                    state_names[next_closure] = f"D{counter}"
+                    state_names[next_closure] = f"q{counter}"
                     counter += 1
                     dfa_states.add(next_closure)
                     dfa_queue.append(next_closure)
@@ -321,9 +324,9 @@ def api_regex_check():
             "accepted": accepted,
             "message": "String Accepted" if accepted else "String Rejected",
             "automaton": {
-                "states": [state_names[s] for s in dfa_states],
+                "states": [state_names[s] for s in dfa_states if s != frozenset({})],
                 "transition": dfa_transitions,
-                "start_state": "D0",
+                "start_state": "q0",
                 "accepted_states": list(dfa_accept)
             }
         })

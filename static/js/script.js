@@ -393,8 +393,7 @@ if (regexFormEl) {
                     if (!transDict[t.from][t.label]) transDict[t.from][t.label] = [];
                     transDict[t.from][t.label].push(t.to);
                 });
-                // Re-using the NFA drawing function from your file
-                drawNFADiagram(
+                drawRegexDiagram(
                     result.automaton.states,
                     transDict,
                     result.automaton.start_state,

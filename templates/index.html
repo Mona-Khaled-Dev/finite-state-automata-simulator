@@ -2,7 +2,7 @@
 <html>
 <head>
     <title>Regular Language Presentation</title>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.1/cytoscape.min.js"></script>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -190,12 +190,13 @@
             const regexSection = document.getElementById("regex-section");
             if (!dfaSection || !nfaSection) return;
 
+            // Hides all sections first
             dfaSection.style.display = "none";
             nfaSection.style.display = "none";
             if (opsSection) opsSection.style.display = "none";
             if (regexSection) regexSection.style.display = "none";
 
-            // Show the selected section
+            // Shows the selected section
             if (mode === "ops" && opsSection) {
                 opsSection.style.display = "block";
             } else if (mode === "nfa") {
@@ -212,6 +213,7 @@
     </script>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
     <script src="{{ url_for('static', filename='js/nfa_diagram.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/regex_diagram.js') }}"></script>
 
 </body>
 </html>
